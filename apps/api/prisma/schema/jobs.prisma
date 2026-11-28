@@ -1,0 +1,49 @@
+// owner: jobs
+// schoolId → schools.School and createdByUserId → identity.User are referenced by ID only.
+// Read them via facades.
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+}
+
+enum JobStatus {
+  DRAFT
+  OPEN
+  PAUSED
+  CLOSED
+  FILLED
+}
+
+/// A teaching vacancy. Salary is monthly, in kobo. Location is the LGA (the school's street address stays private).
+model Job {
+  id                   String         @id @default(uuid(7)) @db.Uuid
+  schoolId             String         @db.Uuid
+  slug                 String         @unique
+  title                String
+  subjectCode          String
+  levels               SchoolLevel[]
+  curricula            Curriculum[]
+  employmentType       EmploymentType
+  salaryMinKobo        Int
+  salaryMaxKobo        Int
+  description          String
+  requirements         String?
+  minYearsExperience   Int?
+  stateCode            String
+  lga                  String
+  startDate            DateTime?      @db.Date
+  closesAt             DateTime?      @db.Date
+  status               JobStatus      @default(DRAFT)
+  postedAt             DateTime?
+  /// Set by the review team (moderation): off the jobs board, its page and matching until restored.
+  hiddenByModerationAt DateTime?
+  createdByUserId      String         @db.Uuid
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  @@index([schoolId])
+  @@index([status, subjectCode])
+  @@index([status, stateCode, lga])
+}

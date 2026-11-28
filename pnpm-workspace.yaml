@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm-only settings live here (npm warns about them in .npmrc).
+autoInstallPeers: true
+networkConcurrency: 8

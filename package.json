@@ -1,0 +1,41 @@
+{
+  "name": "ready2teach",
+  "private": true,
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "bootstrap": "node scripts/setup.mjs",
+    "dev": "turbo run dev --filter=@r2t/api --filter=@r2t/web",
+    "dev:all": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "check:boundaries": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "check:ownership": "node scripts/check-model-ownership.mjs",
+    "check": "pnpm typecheck && pnpm check:boundaries && pnpm check:ownership && pnpm test",
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d --wait",
+    "infra:up:storage": "docker compose -f infra/docker-compose.yml --profile storage up -d",
+    "infra:down": "docker compose -f infra/docker-compose.yml --profile storage down",
+    "format": "prettier --write ."
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "@swc/core",
+      "esbuild",
+      "sharp",
+      "unrs-resolver",
+      "@nestjs/core"
+    ]
+  },
+  "devDependencies": {
+    "dependency-cruiser": "^18.7.2",
+    "prettier": "^3.10.1",
+    "turbo": "^2.11.11",
+    "typescript": "~5.9.3"
+  }
+}

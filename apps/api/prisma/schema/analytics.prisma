@@ -1,0 +1,23 @@
+// owner: analytics
+// targetId → teachers.TeacherProfile.userId or jobs.Job.id; viewerSchoolId → schools.School. IDs only.
+
+enum ViewTarget {
+  TEACHER
+  JOB
+}
+
+/// One viewer seeing one page on one day (repeat views the same day count once).
+/// viewerKey is "u:<userId>" for signed-in viewers or "a:<hash>" for visitors. No IP addresses are stored.
+model PageView {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  target         ViewTarget
+  targetId       String     @db.Uuid
+  viewerKey      String
+  /// Set when the viewer is on a school's team: lets teachers see "3 schools viewed your profile".
+  viewerSchoolId String?    @db.Uuid
+  day            DateTime   @db.Date
+  createdAt      DateTime   @default(now())
+
+  @@unique([target, targetId, viewerKey, day])
+  @@index([target, targetId, day])
+}

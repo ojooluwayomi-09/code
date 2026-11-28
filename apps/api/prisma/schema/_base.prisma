@@ -1,0 +1,14 @@
+// Generator + datasource only. Models live in one file per owning module:
+//   core.prisma      -> apps/api/src/core
+//   identity.prisma  -> apps/api/src/modules/identity
+// A module's code may only query models declared in its own file (checked in CI).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../../src/core/database/generated"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}

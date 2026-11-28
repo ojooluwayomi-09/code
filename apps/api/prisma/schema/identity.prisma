@@ -1,0 +1,101 @@
+// owner: identity
+
+enum Role {
+  TEACHER
+  SCHOOL_MEMBER
+  BUYER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum ConsentType {
+  TERMS_AND_PRIVACY
+}
+
+/// Sign-in: Google and/or email + password (decision 17). Phone is verified separately by SMS code.
+model User {
+  id              String          @id @default(uuid(7)) @db.Uuid
+  /// Lower-case. The sign-in identifier.
+  email           String?         @unique
+  emailVerifiedAt DateTime?
+  /// scrypt hash (see infrastructure/secrets.ts). Null for Google-only accounts.
+  passwordHash    String?
+  /// Google's stable account ID ("sub").
+  googleSub       String?         @unique
+  /// Only ever set once confirmed by SMS code, so a stored phone is a verified phone.
+  phone           String?         @unique
+  phoneVerifiedAt DateTime?
+  roles           Role[]          @default([])
+  status          UserStatus      @default(ACTIVE)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  sessions        Session[]
+  consents        ConsentRecord[]
+  authTokens      AuthToken[]
+}
+
+enum AuthTokenPurpose {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+/// One-time links sent by email. Only a hash of the token is stored.
+model AuthToken {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  userId    String           @db.Uuid
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   AuthTokenPurpose
+  tokenHash String           @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, purpose])
+}
+
+/// Phone verification codes. Only a keyed hash of the code is stored; bound to the account that asked.
+model OtpChallenge {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  phone      String
+  userId     String?   @db.Uuid
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+}
+
+/// Refresh-token sessions. The token itself is never stored, only its hash.
+model Session {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  userId           String    @db.Uuid
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash String    @unique
+  userAgent        String?
+  ip               String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  lastUsedAt       DateTime  @default(now())
+
+  @@index([userId])
+}
+
+/// NDPA consent log. Append-only.
+model ConsentRecord {
+  id        String      @id @default(uuid(7)) @db.Uuid
+  userId    String      @db.Uuid
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      ConsentType
+  version   String
+  grantedAt DateTime    @default(now())
+
+  @@index([userId, type])
+}

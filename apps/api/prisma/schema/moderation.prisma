@@ -1,0 +1,76 @@
+// owner: moderation
+// reporterUserId / subjectUserId / adminUserId → identity.User, subjectSchoolId → schools.School,
+// targetId → teacher's user ID, jobs.Job or messaging.Message (depending on targetType). IDs only.
+
+enum ReportTargetType {
+  TEACHER
+  JOB
+  MESSAGE
+}
+
+enum ReportReason {
+  FAKE
+  SCAM
+  HARASSMENT
+  INAPPROPRIATE
+  MISLEADING
+  SPAM
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  DISMISSED
+  ACTIONED
+}
+
+/// Someone flagging a teacher profile, a job or a message. One per person per thing.
+/// The label/content are copied at report time so reviewers see what was reported even if it changes later.
+model Report {
+  id              String           @id @default(uuid(7)) @db.Uuid
+  reporterUserId  String           @db.Uuid
+  targetType      ReportTargetType
+  targetId        String           @db.Uuid
+  reason          ReportReason
+  details         String?
+  status          ReportStatus     @default(OPEN)
+  /// Teacher's name, job title + school, or the start of the message.
+  targetLabel     String
+  /// The full message text (MESSAGE reports only).
+  targetContent   String?
+  /// Whose account is behind it: the teacher, or the message's sender.
+  subjectUserId   String?          @db.Uuid
+  /// The school behind a job, or behind a message sent by a school team.
+  subjectSchoolId String?          @db.Uuid
+  createdAt       DateTime         @default(now())
+  resolvedAt      DateTime?
+
+  @@unique([reporterUserId, targetType, targetId])
+  @@index([status, targetType, targetId])
+  @@index([reporterUserId, createdAt])
+}
+
+enum ModerationActionType {
+  DISMISS
+  HIDE
+  SUSPEND
+  RESTORE
+  REINSTATE
+  AUTO_HIDE
+}
+
+/// What the review team decided about a reported thing, kept as a permanent record.
+model ModerationAction {
+  id              String               @id @default(uuid(7)) @db.Uuid
+  targetType      ReportTargetType
+  targetId        String               @db.Uuid
+  action          ModerationActionType
+  note            String
+  /// Null for AUTO_HIDE (done by the system after several separate reports).
+  adminUserId     String?              @db.Uuid
+  /// Accounts suspended (SUSPEND) or reinstated (REINSTATE) by this action.
+  affectedUserIds String[]             @db.Uuid
+  createdAt       DateTime             @default(now())
+
+  @@index([targetType, targetId, createdAt])
+}

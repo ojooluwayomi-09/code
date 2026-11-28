@@ -1,0 +1,57 @@
+// owner: schools
+// Standalone for now (decision 1); schoolsCompassId links to SchoolsCompass later.
+
+enum SchoolVerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum SchoolMemberRole {
+  OWNER
+  ADMIN
+  RECRUITER
+}
+
+model School {
+  id                      String                   @id @default(uuid(7)) @db.Uuid
+  slug                    String                   @unique
+  name                    String
+  stateCode               String
+  lga                     String
+  addressLine             String
+  curricula               Curriculum[]
+  levels                  SchoolLevel[]
+  phone                   String?
+  email                   String?
+  website                 String?
+  description             String?
+  verificationStatus      SchoolVerificationStatus @default(UNVERIFIED)
+  cacNumber               String?
+  cacDocumentAssetId      String?                  @db.Uuid
+  verificationRequestedAt DateTime?
+  verificationDecidedAt   DateTime?
+  /// Why verification was not approved (shown to the school).
+  verificationNote        String?
+  verificationDecidedBy   String?                  @db.Uuid
+  schoolsCompassId        String?                  @unique
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  members                 SchoolMember[]
+
+  @@index([stateCode, lga])
+}
+
+/// Who can act for a school. userId → identity.User (ID only).
+model SchoolMember {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  schoolId  String           @db.Uuid
+  school    School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  userId    String           @db.Uuid
+  role      SchoolMemberRole
+  createdAt DateTime         @default(now())
+
+  @@unique([schoolId, userId])
+  @@index([userId])
+}

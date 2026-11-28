@@ -1,0 +1,48 @@
+// owner: notifications
+// userId → identity.User (ID only).
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  SMS
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+/// One alert to one person on one channel. IN_APP rows are the bell list; EMAIL/SMS rows are a
+/// delivery queue (PENDING → SENT/FAILED, retried with back-off by NotificationDispatcher).
+model Notification {
+  id            String              @id @default(uuid(7)) @db.Uuid
+  userId        String              @db.Uuid
+  channel       NotificationChannel
+  kind          String
+  title         String
+  body          String
+  link          String?
+  /// For EMAIL/SMS: where it goes (email address or phone), captured when queued.
+  address       String?
+  /// "<eventId>:<userId>:<channel>": an event never alerts the same person twice on the same channel.
+  dedupeKey     String              @unique
+  status        DeliveryStatus      @default(SENT)
+  attempts      Int                 @default(0)
+  nextAttemptAt DateTime            @default(now())
+  lastError     String?
+  createdAt     DateTime            @default(now())
+  sentAt        DateTime?
+  readAt        DateTime?
+
+  @@index([userId, channel, createdAt])
+  @@index([status, nextAttemptAt])
+}
+
+/// Per-person switches. No row = both on.
+model NotificationPreference {
+  userId       String   @id @db.Uuid
+  emailEnabled Boolean  @default(true)
+  smsEnabled   Boolean  @default(true)
+  updatedAt    DateTime @updatedAt
+}

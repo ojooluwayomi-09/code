@@ -1,0 +1,68 @@
+// owner: applications
+// jobId → jobs.Job, schoolId → schools.School, teacherId/actorUserId/authorUserId → identity.User
+// are referenced by ID only. Read them via facades.
+
+enum ApplicationStatus {
+  APPLIED
+  VIEWED
+  SHORTLISTED
+  INTERVIEW
+  OFFER
+  HIRED
+  REJECTED
+  WITHDRAWN
+}
+
+enum PipelineActor {
+  TEACHER
+  SCHOOL
+  SYSTEM
+}
+
+/// A teacher's application to a job. One per teacher per job.
+model Application {
+  id        String             @id @default(uuid(7)) @db.Uuid
+  jobId     String             @db.Uuid
+  /// Copied from the job so the school's views don't need the jobs tables.
+  schoolId  String             @db.Uuid
+  teacherId String             @db.Uuid
+  status    ApplicationStatus  @default(APPLIED)
+  coverNote String?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  events    ApplicationEvent[]
+  notes     ApplicationNote[]
+
+  @@unique([jobId, teacherId])
+  @@index([teacherId])
+  @@index([jobId, status])
+  @@index([schoolId, status])
+}
+
+/// Every status change: the audit trail behind the teacher's tracker and the school's timeline.
+model ApplicationEvent {
+  id            String             @id @default(uuid(7)) @db.Uuid
+  applicationId String             @db.Uuid
+  application   Application        @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  fromStatus    ApplicationStatus?
+  toStatus      ApplicationStatus
+  actor         PipelineActor
+  actorUserId   String?            @db.Uuid
+  /// For SYSTEM moves: JOB_CLOSED | JOB_FILLED
+  reason        String?
+  at            DateTime           @default(now())
+
+  @@index([applicationId, at])
+}
+
+/// Private notes by the school team. Never shown to the teacher.
+model ApplicationNote {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  applicationId String      @db.Uuid
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  authorUserId  String      @db.Uuid
+  body          String
+  createdAt     DateTime    @default(now())
+
+  @@index([applicationId, createdAt])
+}

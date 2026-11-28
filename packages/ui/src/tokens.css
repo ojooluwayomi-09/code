@@ -1,0 +1,36 @@
+/*
+ * Ready 2 Teach brand tokens (taken from the landing page).
+ * Restyle the whole product by editing ONLY this file.
+ * Consumed by Tailwind v4 via @theme, so classes like bg-brand / text-ink work everywhere.
+ */
+@theme {
+  --font-sans: var(--font-dm-sans), -apple-system, 'Segoe UI', sans-serif;
+
+  --color-brand-900: #00494b;   /* headings */
+  --color-brand-800: #00565a;   /* trust band */
+  --color-brand: #00686b;       /* primary actions */
+  --color-accent: #e3a82a;      /* gold CTA */
+  --color-accent-700: #a87b15;  /* gold text */
+  --color-accent-200: #f2c14e;
+  --color-accent-50: #fdf6e3;   /* soft gold surface */
+
+  --color-ink: #1e4d4f;         /* body text */
+  --color-ink-muted: #5c7a7b;
+  --color-ink-subtle: #8aa5a5;
+  --color-on-accent: #123a3a;
+
+  --color-surface: #ffffff;
+  --color-canvas: #fafaf7;
+  --color-line: #e8e6df;
+  --color-danger: #b42318;
+  --color-success: #067647;
+
+  --radius-card: 15px;
+  --radius-control: 11px;
+  --shadow-float: 0 18px 44px -18px rgb(0 73 75 / 0.18);
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  body { background: var(--color-canvas); color: var(--color-ink); }
+}

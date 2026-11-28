@@ -1,0 +1,49 @@
+# Production on a Hostinger KVM VPS (Ubuntu + Docker). Cloudflare sits in front for DNS/CDN.
+# Deploy: docs/playbooks/deploy-hostinger.md
+name: r2t
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [web, api]
+
+  web:
+    build: { context: ../.., dockerfile: infra/deploy/web.Dockerfile }
+    restart: unless-stopped
+    env_file: .env.web
+    depends_on: [api]
+
+  api:
+    build: { context: ../.., dockerfile: infra/deploy/api.Dockerfile }
+    restart: unless-stopped
+    env_file: .env.api
+    environment: { ROLE: http }
+    depends_on: [postgres, redis]
+
+  worker:
+    build: { context: ../.., dockerfile: infra/deploy/api.Dockerfile }
+    restart: unless-stopped
+    env_file: .env.api
+    environment: { ROLE: worker }
+    depends_on: [postgres, redis]
+
+  postgres:
+    image: postgis/postgis:16-3.5-alpine
+    restart: unless-stopped
+    env_file: .env.db
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+
+volumes:
+  caddy_data:
+  pgdata:
+  redisdata:

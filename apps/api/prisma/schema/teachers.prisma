@@ -1,0 +1,86 @@
+// owner: teachers
+// Other modules' rows are referenced by ID only (userId → identity.User, *AssetId → media.MediaAsset).
+// Read them via facades.
+
+enum BadgeTier {
+  NEW
+  VERIFIED
+  TOP_RATED
+}
+
+/// The teacher's storefront. One per user.
+model TeacherProfile {
+  userId               String             @id @db.Uuid
+  slug                 String             @unique
+  fullName             String
+  headline             String?
+  bio                  String?
+  educationLevel       EducationLevel?
+  yearsExperience      Int?
+  stateCode            String?
+  lga                  String?
+  maxCommuteKm         Int?
+  salaryMinKobo        Int?
+  salaryMaxKobo        Int?
+  curricula            Curriculum[]       @default([])
+  videoEmbedUrl        String?
+  photoAssetId         String?            @db.Uuid
+  videoAssetId         String?            @db.Uuid
+  isPublic             Boolean            @default(true)
+  /// Set by the review team (moderation): hidden from public pages and matching until restored.
+  hiddenByModerationAt DateTime?
+  strengthPercent      Int                @default(0)
+  /// How many verification checks are approved (from the verification module's events).
+  verifiedCheckCount   Int                @default(0)
+  badgeTier            BadgeTier          @default(NEW)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  subjects             TeacherSubject[]
+  availability         AvailabilitySlot[]
+  portfolio            PortfolioItem[]
+
+  @@index([stateCode, lga])
+}
+
+model TeacherSubject {
+  id              String         @id @default(uuid(7)) @db.Uuid
+  teacherId       String         @db.Uuid
+  teacher         TeacherProfile @relation(fields: [teacherId], references: [userId], onDelete: Cascade)
+  subjectCode     String
+  levels          SchoolLevel[]
+  yearsExperience Int?
+
+  @@unique([teacherId, subjectCode])
+  @@index([subjectCode])
+}
+
+model AvailabilitySlot {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  teacherId String         @db.Uuid
+  teacher   TeacherProfile @relation(fields: [teacherId], references: [userId], onDelete: Cascade)
+  weekday   Int
+  startMin  Int
+  endMin    Int
+
+  @@index([teacherId])
+}
+
+enum PortfolioItemType {
+  LESSON_PLAN
+  RESULTS
+  CERTIFICATE
+  OTHER
+}
+
+/// A file in the teacher's portfolio. assetId → media.MediaAsset (PRIVATE).
+model PortfolioItem {
+  id        String            @id @default(uuid(7)) @db.Uuid
+  teacherId String            @db.Uuid
+  teacher   TeacherProfile    @relation(fields: [teacherId], references: [userId], onDelete: Cascade)
+  type      PortfolioItemType
+  title     String
+  assetId   String            @db.Uuid
+  createdAt DateTime          @default(now())
+
+  @@index([teacherId])
+}

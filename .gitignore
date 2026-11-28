@@ -1,0 +1,32 @@
+node_modules/
+dist/
+.next/
+out/
+coverage/
+.turbo/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+apps/api/prisma/*.db
+apps/api/src/core/database/generated/
+apps/api/.storage/
+
+# Next.js regenerates this on every run
+next-env.d.ts
+
+# Keys and certificates: never commit
+*.pem
+*.key
+
+# Editors and OS
+.vscode/
+.idea/
+Thumbs.db
+*.swp
+
+# Test reports (Playwright, from Phase 6)
+test-results/
+playwright-report/

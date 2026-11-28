@@ -1,0 +1,45 @@
+# Local development services. Start with: pnpm infra:up
+# Ports are offset (5442, 6389, 8035, 9010) so this can run alongside other local projects.
+name: r2t-dev
+services:
+  postgres:
+    # Plain Postgres 16 until Phase 2 (matching), then switch to postgis/postgis:16-3.5-alpine.
+    # Keep the major version (16) the same so the local data volume stays usable.
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: r2t
+      POSTGRES_PASSWORD: r2t
+      POSTGRES_DB: r2t
+    ports: ["127.0.0.1:5442:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U r2t"]
+      interval: 5s
+      retries: 10
+      start_period: 120s
+
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6389:6379"]
+
+  # S3-compatible storage standing in for Cloudflare R2 locally. Not needed until uploads
+  # (Phase 1). Optional: start with `pnpm infra:up:storage`.
+  # Note: MinIO no longer publishes free images on Docker Hub; replace this image in Phase 1.
+  minio:
+    profiles: [storage]
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: r2t
+      MINIO_ROOT_PASSWORD: r2t-dev-secret
+    ports: ["127.0.0.1:9010:9000", "127.0.0.1:9011:9001"]
+    volumes: [miniodata:/data]
+
+  # Catches outgoing email locally: http://localhost:8035
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:1035:1025", "127.0.0.1:8035:8025"]
+
+volumes:
+  pgdata:
+  miniodata:

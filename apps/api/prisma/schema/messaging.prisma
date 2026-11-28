@@ -1,0 +1,47 @@
+// owner: messaging
+// applicationId → applications.Application, jobId → jobs.Job, schoolId → schools.School,
+// teacherId / senderUserId → identity.User. IDs only; read them via facades.
+
+enum SenderSide {
+  TEACHER
+  SCHOOL
+}
+
+/// One chat per application, between the teacher and the school team.
+/// Read/reminder state is kept per side (the school team shares one).
+model Conversation {
+  id                   String    @id @default(uuid(7)) @db.Uuid
+  applicationId        String    @unique @db.Uuid
+  jobId                String    @db.Uuid
+  schoolId             String    @db.Uuid
+  teacherId            String    @db.Uuid
+  createdAt            DateTime  @default(now())
+  lastMessageAt        DateTime?
+  lastTeacherMessageAt DateTime?
+  lastSchoolMessageAt  DateTime?
+  teacherLastReadAt    DateTime?
+  schoolLastReadAt     DateTime?
+  teacherRemindedAt    DateTime?
+  schoolRemindedAt     DateTime?
+  messages             Message[]
+
+  @@index([teacherId, lastMessageAt])
+  @@index([schoolId, lastMessageAt])
+  @@index([lastMessageAt])
+}
+
+model Message {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  conversationId String       @db.Uuid
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderUserId   String       @db.Uuid
+  side           SenderSide
+  /// Stored already masked (contacts hidden before the interview stage); the original is not kept.
+  body           String
+  masked         Boolean      @default(false)
+  /// Removed by the review team (moderation). The text is kept for the record but no longer shown.
+  removedAt      DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}

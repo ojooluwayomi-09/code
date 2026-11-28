@@ -1,0 +1,46 @@
+// owner: verification
+// teacherId / reviewedByUserId → identity.User, evidenceAssetId → media.MediaAsset. IDs only.
+
+enum CheckType {
+  ID_DOCUMENT
+  DEGREE
+  TRCN
+}
+
+enum CheckStatus {
+  IN_REVIEW
+  VERIFIED
+  REJECTED
+}
+
+/// One document a teacher submitted for the Verified badge. One row per teacher per type;
+/// re-uploading after a rejection replaces the document and starts a new review.
+model VerificationCheck {
+  id               String                     @id @default(uuid(7)) @db.Uuid
+  teacherId        String                     @db.Uuid
+  type             CheckType
+  status           CheckStatus                @default(IN_REVIEW)
+  evidenceAssetId  String?                    @db.Uuid
+  documentNumber   String?
+  submittedAt      DateTime                   @default(now())
+  reviewedByUserId String?                    @db.Uuid
+  reviewedAt       DateTime?
+  rejectionReason  String?
+  /// ADR 0006: the document image is deleted 90 days after the decision (the decision is kept).
+  evidenceDeleteAt DateTime?
+  views            VerificationDocumentView[]
+
+  @@unique([teacherId, type])
+  @@index([status, submittedAt])
+}
+
+/// Every time a reviewer opens a teacher's document (NDPA: sensitive data access is logged).
+model VerificationDocumentView {
+  id           String            @id @default(uuid(7)) @db.Uuid
+  checkId      String            @db.Uuid
+  check        VerificationCheck @relation(fields: [checkId], references: [id], onDelete: Cascade)
+  viewerUserId String            @db.Uuid
+  at           DateTime          @default(now())
+
+  @@index([checkId, at])
+}

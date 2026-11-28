@@ -1,0 +1,39 @@
+// owner: media
+// Files are stored outside the database (local disk in dev, Cloudflare R2 in production).
+// Other modules reference assets by ID and resolve URLs through MediaFacade.
+
+enum MediaKind {
+  PROFILE_PHOTO
+  INTRO_VIDEO
+  PORTFOLIO_FILE
+  SCHOOL_DOCUMENT
+  VERIFICATION_DOCUMENT
+}
+
+enum MediaVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum MediaStatus {
+  PENDING
+  READY
+  DELETED
+}
+
+model MediaAsset {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  ownerUserId String          @db.Uuid
+  kind        MediaKind
+  visibility  MediaVisibility
+  storageKey  String          @unique
+  mime        String
+  sizeBytes   Int
+  status      MediaStatus     @default(PENDING)
+  createdAt   DateTime        @default(now())
+  readyAt     DateTime?
+  deletedAt   DateTime?
+
+  @@index([ownerUserId, kind])
+  @@index([status, createdAt])
+}

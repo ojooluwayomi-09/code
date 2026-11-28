@@ -1,0 +1,28 @@
+// Shared reference enums (source of truth: packages/contracts/src/reference).
+// No models here, so no owner. Keep values identical to the contracts.
+
+enum Curriculum {
+  NIGERIAN
+  BRITISH
+  IGCSE
+  MONTESSORI
+  AMERICAN
+  IB
+}
+
+enum SchoolLevel {
+  CRECHE_NURSERY
+  PRIMARY
+  JSS
+  SSS
+}
+
+enum EducationLevel {
+  NCE
+  OND
+  HND
+  BACHELORS
+  PGDE
+  MASTERS
+  PHD
+}

@@ -1,0 +1,27 @@
+// owner: core
+
+/// Runtime feature switches (PROJECT_STRUCTURE.md, R9). Missing rows fall back to
+/// FEATURE_FLAG_DEFAULTS in packages/contracts.
+model FeatureFlag {
+  key         String    @id
+  enabled     Boolean   @default(false)
+  description String
+  owner       String
+  removeBy    DateTime?
+  updatedAt   DateTime  @updatedAt
+}
+
+/// Domain events waiting to be delivered (transactional outbox, ARCHITECTURE §5.1, ADR 0009).
+/// Written in the SAME transaction as the change that caused them, then delivered by OutboxRelay.
+model OutboxEvent {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  name        String
+  /// The full DomainEvent (name, version, occurredAt, payload).
+  event       Json
+  createdAt   DateTime  @default(now())
+  publishedAt DateTime?
+  attempts    Int       @default(0)
+  lastError   String?
+
+  @@index([publishedAt, createdAt])
+}

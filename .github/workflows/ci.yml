@@ -1,0 +1,36 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.5-alpine
+        env: { POSTGRES_USER: r2t, POSTGRES_PASSWORD: r2t, POSTGRES_DB: r2t }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U r2t" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://r2t:r2t@localhost:5432/r2t?schema=public
+      WEB_ORIGIN: http://localhost:3000
+      JWT_ACCESS_SECRET: ci-only-access-secret-at-least-32-characters
+      OTP_HASH_SECRET: ci-only-otp-secret-at-least-32-characters-x
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm check:boundaries
+      - run: pnpm check:ownership
+      - run: pnpm test
+      - name: Migrations apply cleanly and match the schema
+        working-directory: apps/api
+        run: |
+          pnpm prisma migrate deploy
+          pnpm prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code

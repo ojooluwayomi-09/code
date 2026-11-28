@@ -1,0 +1,60 @@
+// owner: scheduling
+// applicationId → applications.Application, jobId → jobs.Job, schoolId → schools.School,
+// teacherId / proposedByUserId → identity.User. IDs only; read them via facades.
+
+enum InterviewMode {
+  IN_PERSON
+  VIDEO
+  PHONE
+}
+
+enum InterviewStatus {
+  PROPOSED
+  BOOKED
+  CANCELLED
+}
+
+enum InterviewSide {
+  TEACHER
+  SCHOOL
+}
+
+/// An interview for one application: the school offers times, the teacher books one.
+/// The application's current interview is its newest row; cancelled ones are kept as history.
+model Interview {
+  id               String          @id @default(uuid(7)) @db.Uuid
+  applicationId    String          @db.Uuid
+  jobId            String          @db.Uuid
+  schoolId         String          @db.Uuid
+  teacherId        String          @db.Uuid
+  proposedByUserId String          @db.Uuid
+  status           InterviewStatus @default(PROPOSED)
+  mode             InterviewMode
+  durationMinutes  Int
+  location         String?
+  notes            String?
+  bookedSlotId     String?         @db.Uuid
+  bookedStartsAt   DateTime?
+  cancelledBy      InterviewSide?
+  cancelReason     String?
+  cancelledAt      DateTime?
+  reminded24hAt    DateTime?
+  reminded1hAt     DateTime?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  slots            InterviewSlot[]
+
+  @@index([applicationId, createdAt])
+  @@index([status, bookedStartsAt])
+  @@index([teacherId, status])
+  @@index([schoolId, status])
+}
+
+model InterviewSlot {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  interviewId String    @db.Uuid
+  interview   Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  startsAt    DateTime
+
+  @@index([interviewId, startsAt])
+}

@@ -1,0 +1,6 @@
+# Replace ready2teach.example with the real domain. Caddy fetches HTTPS certificates automatically.
+ready2teach.example {
+  encode zstd gzip
+  # Browsers only talk to the web app; it forwards /api/* to the API internally.
+  reverse_proxy web:3000
+}
