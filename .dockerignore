@@ -1,0 +1,13 @@
+# Keep Docker builds small and free of local files and secrets.
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+apps/api/.storage
+apps/api/src/core/database/generated
+.git

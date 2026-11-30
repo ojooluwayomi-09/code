@@ -9,7 +9,7 @@ The right teacher, at the right school. A two-sided hiring marketplace for Niger
 | [docs/adr/](docs/adr/) | Individual decisions and why they were made |
 | [docs/SETUP-GUIDE.md](docs/SETUP-GUIDE.md) | **Start here to run it on your computer.** Step-by-step for Windows and Mac, no coding needed |
 | [docs/TESTING.md](docs/TESTING.md) | How to test: browser walkthroughs, smoke tests, `pnpm check` |
-| [docs/playbooks/](docs/playbooks/) | Step-by-step guides: [add a module](docs/playbooks/add-a-module.md), [deploy to Hostinger](docs/playbooks/deploy-hostinger.md), [set up Google sign-in](docs/playbooks/google-sign-in.md) |
+| [docs/playbooks/](docs/playbooks/) | Step-by-step guides: [add a module](docs/playbooks/add-a-module.md), [online demo on Railway](docs/playbooks/deploy-railway.md), [deploy to Hostinger](docs/playbooks/deploy-hostinger.md), [set up Google sign-in](docs/playbooks/google-sign-in.md) |
 
 ## Status
 

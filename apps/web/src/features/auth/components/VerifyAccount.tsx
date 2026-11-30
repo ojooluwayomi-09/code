@@ -7,6 +7,9 @@ import { OTP_LENGTH, identityRoutes, normalizeNigerianPhone, type SessionUser } 
 import { Alert, Badge, Button, Card, Field } from '@r2t/ui';
 import { api } from '@/shared/api/browser';
 
+/** Where test emails can be read: Mailpit locally, or the online demo's inbox. Unset in real production. */
+const TEST_INBOX = process.env.NEXT_PUBLIC_DEMO_INBOX_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:8035' : null);
+
 const fail = (err: unknown) => (err instanceof ApiError ? (err.problem.errors?.[0]?.message && err.code === 'VALIDATION_FAILED' ? err.problem.errors[0].message : err.message) : 'Could not reach the server. Check your connection.');
 
 /**
@@ -39,7 +42,7 @@ function EmailCard({ user }: { user: SessionUser }) {
       {!user.emailVerified && (
         <>
           <p className="text-sm text-ink-muted">
-            Open the link we emailed you.{process.env.NODE_ENV === 'development' && <> In development, emails arrive at <a href="http://localhost:8035" target="_blank" rel="noopener noreferrer" className="font-bold text-brand underline">Mailpit (localhost:8035)</a>.</>}
+            Open the link we emailed you.{TEST_INBOX && <> On this test site, emails arrive in the <a href={TEST_INBOX} target="_blank" rel="noopener noreferrer" className="font-bold text-brand underline">test inbox (Mailpit)</a>, not your real mailbox.</>}
           </p>
           <div><Button type="button" variant="outline" className="px-4 py-2 text-sm" loading={busy} onClick={resend}>Send a new link</Button></div>
           {msg && <Alert tone="info">{msg}</Alert>}
@@ -69,10 +72,9 @@ function PhoneCard({ user }: { user: SessionUser }) {
       await api.call(identityRoutes.startPhoneVerification, { phone: normalized });
       setSentTo(normalized);
       setCode('');
-      if (process.env.NODE_ENV === 'development') {
-        const res = await fetch(`/api/v1/dev/sms/latest?phone=${encodeURIComponent(normalized)}`).catch(() => null);
-        setDevCode(res?.ok ? ((await res.json()) as { code: string | null }).code : null);
-      }
+      // Test sites send no real texts; the API shows the code instead (it answers 404 when real SMS is on).
+      const res = await fetch(`/api/v1/dev/sms/latest?phone=${encodeURIComponent(normalized)}`).catch(() => null);
+      setDevCode(res?.ok ? ((await res.json()) as { code: string | null }).code : null);
     } catch (err) { setError(fail(err)); } finally { setBusy(false); }
   }
 
@@ -110,7 +112,7 @@ function PhoneCard({ user }: { user: SessionUser }) {
           <p className="text-sm text-ink">We sent a {OTP_LENGTH}-digit code to {sentTo}.</p>
           {devCode && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-control border-2 border-dashed border-accent bg-accent-50 px-4 py-3 text-sm">
-              <span><span className="font-bold">Development mode</span> (no SMS is sent). Code: <span className="font-mono text-base font-extrabold tracking-[3px]">{devCode}</span></span>
+              <span><span className="font-bold">Test site</span> (no real SMS is sent). Code: <span className="font-mono text-base font-extrabold tracking-[3px]">{devCode}</span></span>
               <button type="button" className="font-bold text-brand underline" onClick={() => setCode(devCode)}>Use this code</button>
             </div>
           )}

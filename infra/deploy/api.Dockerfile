@@ -16,6 +16,7 @@ COPY --from=build /out ./
 COPY --from=build /repo/apps/api/dist ./dist
 COPY --from=build /repo/apps/api/prisma ./prisma
 COPY --from=build /repo/apps/api/prisma.config.ts ./prisma.config.ts
+COPY --from=build /repo/apps/api/scripts ./scripts
 USER node
 EXPOSE 4000
 CMD ["node", "dist/main.js"]
