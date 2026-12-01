@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { cookies, headers } from 'next/headers';
 import { after } from 'next/server';
 import { createApiClient } from '@r2t/api-client';
+import { apiBaseUrl } from '@/shared/api/api-url';
 import { analyticsRoutes, type ViewTarget } from '@r2t/contracts';
 import { isBot } from '@r2t/domain';
 
@@ -23,7 +24,7 @@ export async function recordView(target: ViewTarget, slug: string): Promise<void
   // Request data must be read now: it isn't available inside after().
   const cookie = (await cookies()).getAll().map((c) => `${c.name}=${c.value}`).join('; ');
   after(async () => {
-    const api = createApiClient({ baseUrl: process.env.API_INTERNAL_URL ?? 'http://localhost:4000', headers: () => ({ cookie }) });
+    const api = createApiClient({ baseUrl: apiBaseUrl(), headers: () => ({ cookie }) });
     await api.call(analyticsRoutes.recordView, { target, slug, visitorKey }).catch(() => undefined); // counting must never break a page
   });
 }

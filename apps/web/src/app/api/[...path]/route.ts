@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server';
+import { apiBaseUrl } from '@/shared/api/api-url';
 
 /**
  * Forwards every /api/* request to the NestJS API, so the browser only ever talks to this site and
@@ -17,7 +18,7 @@ const HOP_BY_HOP = new Set([
 ]);
 
 async function forward(req: NextRequest): Promise<Response> {
-  const target = new URL(req.nextUrl.pathname + req.nextUrl.search, process.env.API_INTERNAL_URL ?? 'http://localhost:4000');
+  const target = new URL(req.nextUrl.pathname + req.nextUrl.search, apiBaseUrl());
 
   const headers = new Headers();
   req.headers.forEach((value, key) => { if (!HOP_BY_HOP.has(key)) headers.set(key, value); });

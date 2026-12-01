@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { API_PREFIX, CSRF_HEADER, SESSION_COOKIES } from '@r2t/contracts';
+import { apiBaseUrl } from '@/shared/api/api-url';
 
-const API_URL = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 
 /**
  * Runs before protected pages render:
@@ -22,7 +22,7 @@ export async function proxy(req: NextRequest) {
   }
   if (access || !refresh) return NextResponse.next();
 
-  const res = await fetch(`${API_URL}${API_PREFIX}/auth/refresh`, {
+  const res = await fetch(`${apiBaseUrl()}${API_PREFIX}/auth/refresh`, {
     method: 'POST',
     headers: { cookie: `${SESSION_COOKIES.refresh}=${refresh}`, [CSRF_HEADER]: '1' },
   }).catch(() => null);
