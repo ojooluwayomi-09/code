@@ -36,7 +36,7 @@ Railway already created **@r2t/api** and **@r2t/web** from GitHub. For each one:
 
    This tells Railway to use the project's Dockerfiles, the start commands, the health check, and the step that creates the database tables.
 3. **Root directory:** in **Settings → Source**, the **Root Directory** must be **empty** (the whole repository), not `apps/api` or `apps/web`.
-4. **Branch:** `main`.
+4. **Branch:** the branch you push to (`master` in this repository).
 
 ## Step 2: Add the database
 
@@ -137,7 +137,7 @@ Press the purple **Deploy** button at the top ("Apply N changes").
 
 ## Updating the demo
 
-Every `git push` to `main` rebuilds the demo automatically. Railway only rebuilds the app whose files changed. Database changes are applied by the pre-deploy step.
+Every `git push` to that branch rebuilds the demo automatically. Railway only rebuilds the app whose files changed. Database changes are applied by the pre-deploy step.
 
 ## Troubleshooting
 
