@@ -6,7 +6,7 @@
     "watchPatterns": ["apps/web/**", "packages/**", "infra/deploy/web.Dockerfile", "pnpm-lock.yaml"]
   },
   "deploy": {
-    "startCommand": "node_modules/.bin/next start apps/web --port 3000",
+    "startCommand": "node apps/web/node_modules/next/dist/bin/next start apps/web --port 3000",
     "healthcheckPath": "/",
     "healthcheckTimeout": 120,
     "restartPolicyType": "ON_FAILURE",

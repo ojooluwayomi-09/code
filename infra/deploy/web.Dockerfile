@@ -20,4 +20,5 @@ WORKDIR /repo
 COPY --from=build /repo ./
 USER node
 EXPOSE 3000
-CMD ["node_modules/.bin/next", "start", "apps/web", "--port", "3000"]
+# pnpm keeps `next` inside the web app (not in the root node_modules/.bin).
+CMD ["node", "apps/web/node_modules/next/dist/bin/next", "start", "apps/web", "--port", "3000"]
