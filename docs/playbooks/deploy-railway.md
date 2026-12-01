@@ -30,11 +30,19 @@ The names matter, because the services find each other by name. Use exactly `api
 Railway already created **@r2t/api** and **@r2t/web** from GitHub. For each one:
 
 1. **Rename it:** click the service → **Settings** → at the top, change the name to `api` (for @r2t/api) or `web` (for @r2t/web).
-2. **Use our build settings:** in **Settings**, find **Config-as-code** → **Railway config file**, and enter:
-   - for **api**: `/infra/railway/api.json`
-   - for **web**: `/infra/railway/web.json`
+2. **Build and deploy settings:** enter these by hand in **Settings**. Railway's automatic builder doesn't understand this monorepo, and its config files are being retired (they stop working on 1 Jan 2027). Leave **Config-as-code → Railway config file** empty.
 
-   This tells Railway to use the project's Dockerfiles, the start commands, the health check, and the step that creates the database tables.
+   | Setting | api | web |
+   |---|---|---|
+   | **Build → Builder** | Dockerfile | Dockerfile |
+   | **Build → Dockerfile Path** | `infra/deploy/api.Dockerfile` | `infra/deploy/web.Dockerfile` |
+   | **Build → Custom Build Command** | *(empty)* | *(empty)* |
+   | **Build → Watch Paths** | `/apps/api/**` `/packages/**` `/pnpm-lock.yaml` | `/apps/web/**` `/packages/**` `/pnpm-lock.yaml` |
+   | **Deploy → Custom Start Command** | `node dist/main.js` | `node apps/web/node_modules/next/dist/bin/next start apps/web --port 3000` |
+   | **Deploy → Pre-deploy step** | `sh scripts/release.sh` | *(none)* |
+   | **Deploy → Healthcheck Path** | `/api/v1/health` | `/` |
+
+   The pre-deploy step on api is what creates the database tables. Don't skip it.
 3. **Root directory:** in **Settings → Source**, the **Root Directory** must be **empty** (the whole repository), not `apps/api` or `apps/web`.
 4. **Branch:** the branch you push to (`master` in this repository).
 
@@ -67,31 +75,33 @@ The user name is `demo` plus the password you chose. Share them with your superv
 
 ## Step 6: API settings (variables)
 
+> **Use plain addresses, not `${{ ... }}` references, for the other services' addresses.** In our setup, Railway left some references unfilled: the website then received the text `https://${{RAILWAY_PUBLIC_DOMAIN}}` instead of an address. So first **deploy once** (step 8) to get the addresses, copy them from each service's **Settings → Networking**, and type them in. Every address must start with `https://`, except `MAILPIT_URL`, which uses `http://` and the internal name. `${{Postgres.DATABASE_URL}}` works fine as a reference.
+
 You need three long random secrets. In a terminal on your computer, run this three times and copy each result:
 
 ```
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-**api** → **Variables** → **Raw Editor** → paste the block below. Replace the three `paste-…` values with your secrets, and the Mailpit password with yours. Leave everything written as `${{ ... }}` exactly as it is: Railway fills those in.
+**api** → **Variables** → **Raw Editor** → paste the block below. Replace the three `paste-…` values with your secrets, and the Mailpit password with yours. Replace each `<… address>` with the real one, e.g. `web-production-xxxx.up.railway.app`.
 
 ```
 NODE_ENV=staging
 ROLE=http
 PORT=4000
 DATABASE_URL=${{Postgres.DATABASE_URL}}
-WEB_ORIGIN=https://${{web.RAILWAY_PUBLIC_DOMAIN}}
+WEB_ORIGIN=https://<web address>
 COOKIE_SECURE=true
 JWT_ACCESS_SECRET=paste-secret-1
 OTP_HASH_SECRET=paste-secret-2
 STORAGE_PROVIDER=local
 STORAGE_LOCAL_DIR=/data/storage
 STORAGE_SIGNING_SECRET=paste-secret-3
-STORAGE_LOCAL_UPLOAD_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
+STORAGE_LOCAL_UPLOAD_URL=https://<api address>
 SMS_PROVIDER=console
 EMAIL_PROVIDER=mailpit
 EMAIL_FROM=hello@ready2teach.ng
-MAILPIT_URL=http://demo:choose-a-password@${{mailpit.RAILWAY_PRIVATE_DOMAIN}}:8025
+MAILPIT_URL=http://demo:choose-a-password@mailpit.railway.internal:8025
 RAILWAY_RUN_UID=0
 ADMIN_EMAILS=
 ```
@@ -106,9 +116,10 @@ ADMIN_EMAILS=
 
 ```
 PORT=3000
-API_INTERNAL_URL=http://${{api.RAILWAY_PRIVATE_DOMAIN}}:4000
-NEXT_PUBLIC_SITE_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
-NEXT_PUBLIC_DEMO_INBOX_URL=https://${{mailpit.RAILWAY_PUBLIC_DOMAIN}}
+API_INTERNAL_URL=https://<api address>
+NEXT_PUBLIC_SITE_URL=https://<web address>
+NEXT_PUBLIC_DEMO_INBOX_URL=https://<mailpit address>
+RAILWAY_DOCKERFILE_PATH=infra/deploy/web.Dockerfile
 ```
 
 ## Step 8: Deploy
@@ -146,6 +157,7 @@ Every `git push` to that branch rebuilds the demo automatically. Railway only re
 | api build fails at `pnpm install` | Usually a temporary network problem. Open the deployment → **⋮ → Redeploy** |
 | api fails in **pre-deploy** with a database error | Check that `DATABASE_URL=${{Postgres.DATABASE_URL}}` is set and that Postgres is green |
 | api crashes: "Invalid environment configuration" | The log names the variable. A secret shorter than 32 characters is the usual cause |
+| Logs say **`TypeError: Invalid URL`**, or a variable shows `${{` in **Deployments → Details** | An address is missing `https://` or a reference wasn't filled in. Type the plain address (step 6) and redeploy |
 | The site shows **"Network error"** when signing in | The website can't reach the API. Check that api is green and that web's `API_INTERNAL_URL` is exactly as in step 7. After changing a web variable, redeploy **web** (the address is built in) |
 | No confirmation email in the test inbox | Check that the password in api's `MAILPIT_URL` matches mailpit's `MP_UI_AUTH`, and that both use `[::]` |
 | Photo or video upload fails | Check that the api volume is mounted at `/data`, that `RAILWAY_RUN_UID=0` is set, and that `STORAGE_LOCAL_UPLOAD_URL` uses the api's own address |
