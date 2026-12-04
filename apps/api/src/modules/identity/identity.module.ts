@@ -3,6 +3,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { APP_CONFIG, type AppConfig } from '../../core/config/config.module';
 import { SESSION_VERIFIER } from '../../core/security/auth-user';
 import { AuthController } from './api/auth.controller';
+import { IdentityHousekeepingJob } from './housekeeping.job';
 import { IdentityFacade } from './identity.facade';
 import { AccessTokenService } from './infrastructure/access-token.service';
 import { AuthTokensRepository } from './infrastructure/auth-tokens.repository';
@@ -34,7 +35,7 @@ import { StartSession } from './use-cases/start-session';
     SignUpUseCase, SignInUseCase, ForgotPasswordUseCase, ResetPasswordUseCase, VerifyEmailUseCase, ResendEmailVerificationUseCase,
     StartPhoneVerificationUseCase, ConfirmPhoneUseCase, GoogleSignInUseCase,
     RefreshSessionUseCase, LogoutUseCase, GetMeUseCase, AcceptTermsUseCase, ChooseRolesUseCase,
-    IdentityFacade,
+    IdentityFacade, IdentityHousekeepingJob,
     { provide: SESSION_VERIFIER, useExisting: AccessTokenService },
   ],
   exports: [IdentityFacade, SESSION_VERIFIER],

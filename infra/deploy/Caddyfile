@@ -1,6 +1,13 @@
 # Replace ready2teach.example with the real domain. Caddy fetches HTTPS certificates automatically.
 ready2teach.example {
   encode zstd gzip
-  # Browsers only talk to the web app; it forwards /api/* to the API internally.
-  reverse_proxy web:3000
+  # API calls go straight to NestJS (fewer hops, real visitor IPs, large uploads, WebSockets later).
+  # The browser still sees one origin, so session cookies stay first-party.
+  handle /api/* {
+    reverse_proxy api:4000
+  }
+  # Everything else is the website. (The website can also forward /api itself, e.g. on Railway.)
+  handle {
+    reverse_proxy web:3000
+  }
 }

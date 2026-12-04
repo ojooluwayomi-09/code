@@ -4,6 +4,7 @@ import { cookies, headers } from 'next/headers';
 import { after } from 'next/server';
 import { createApiClient } from '@r2t/api-client';
 import { apiBaseUrl } from '@/shared/api/api-url';
+import { forwardedFor } from '@/shared/api/forwarded-for';
 import { analyticsRoutes, type ViewTarget } from '@r2t/contracts';
 import { isBot } from '@r2t/domain';
 
@@ -23,8 +24,9 @@ export async function recordView(target: ViewTarget, slug: string): Promise<void
   const visitorKey = createHash('sha256').update(`${SALT}|${ip}|${ua}`).digest('hex').slice(0, 32);
   // Request data must be read now: it isn't available inside after().
   const cookie = (await cookies()).getAll().map((c) => `${c.name}=${c.value}`).join('; ');
+  const fwd = forwardedFor(h);
   after(async () => {
-    const api = createApiClient({ baseUrl: apiBaseUrl(), headers: () => ({ cookie }) });
+    const api = createApiClient({ baseUrl: apiBaseUrl(), headers: () => ({ cookie, ...fwd }) });
     await api.call(analyticsRoutes.recordView, { target, slug, visitorKey }).catch(() => undefined); // counting must never break a page
   });
 }

@@ -8,6 +8,12 @@ export const EnvSchema = z.object({
   ROLE: z.enum(['http', 'worker']).default('http'),
   PORT: z.coerce.number().int().default(4000),
   WEB_ORIGIN: z.string().url(),
+  /**
+   * How many proxies sit in front of the API (used to find each visitor's real IP for rate limits).
+   * 1 = one proxy (local dev, Caddy). Railway with the website calling the API's public address: 2.
+   * Hostinger behind Cloudflare + Caddy: 2. Too high lets visitors fake their IP; too low makes everyone share one limit.
+   */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 
   DATABASE_URL: z.string().min(1),

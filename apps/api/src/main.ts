@@ -18,7 +18,7 @@ async function startHttp(): Promise<void> {
   const config = loadConfig();
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
   app.useLogger(app.get(Logger));
-  app.set('trust proxy', 1); // behind Caddy / Cloudflare
+  app.set('trust proxy', config.TRUST_PROXY_HOPS); // number of proxies in front (Caddy, Cloudflare, Railway): see env.schema.ts
   app.use(helmet());
   app.use(cookieParser());
   // File bodies for local-storage upload links (dev). JSON routes are unaffected (different content types).

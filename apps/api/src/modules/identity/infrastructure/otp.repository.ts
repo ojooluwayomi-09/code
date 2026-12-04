@@ -33,4 +33,9 @@ export class OtpRepository {
   async consume(id: string): Promise<void> {
     await this.prisma.otpChallenge.update({ where: { id }, data: { consumedAt: new Date() } });
   }
+
+  /** Housekeeping: phone codes older than `before` (all long expired; rate limits only look back an hour). */
+  async deleteCreatedBefore(before: Date): Promise<number> {
+    return (await this.prisma.otpChallenge.deleteMany({ where: { createdAt: { lt: before } } })).count;
+  }
 }

@@ -21,4 +21,9 @@ export class AuthTokensRepository {
   countSince(userId: string, purpose: AuthTokenPurpose, since: Date): Promise<number> {
     return this.prisma.authToken.count({ where: { userId, purpose, createdAt: { gte: since } } });
   }
+
+  /** Housekeeping: email-confirmation and reset links that expired before `before`. */
+  async deleteExpiredBefore(before: Date): Promise<number> {
+    return (await this.prisma.authToken.deleteMany({ where: { expiresAt: { lt: before } } })).count;
+  }
 }

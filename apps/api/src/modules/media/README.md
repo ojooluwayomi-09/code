@@ -14,7 +14,7 @@
 - `MediaFacade.release(assetId)`: deletes a replaced or removed file
 
 ## Storage
-`STORAGE_PORT` (`src/integrations/storage`): `local` (dev, `apps/api/.storage`, signed links served by the API; upload links point straight at the API, like R2 links, because the web app's `/api` forwarding only passes the first 10 MB of a body) or `r2` (Cloudflare R2, presigned URLs, see `sigv4.ts`). There are two buckets: public (photos, videos) and private (portfolio, documents).
+`STORAGE_PORT` (`src/integrations/storage`): `local` (dev, `apps/api/.storage`, signed links served by the API; upload links point straight at the API (`STORAGE_LOCAL_UPLOAD_URL`), like R2 links) or `r2` (Cloudflare R2, presigned URLs, see `sigv4.ts`). There are two buckets: public (photos, videos) and private (portfolio, documents).
 
 ## Owned tables
 MediaAsset

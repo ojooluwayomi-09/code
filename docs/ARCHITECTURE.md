@@ -87,7 +87,7 @@ flowchart LR
 
 **Request flow**
 - **Pages:** browser → Cloudflare → Caddy → Next.js. Server Components call the API server-to-server and forward the user's session cookie.
-- **API calls and realtime:** Caddy sends `/api/*` and `/socket.io/*` **directly to NestJS on the same domain**. Cookies stay first-party, and WebSockets work, because Next.js rewrites cannot proxy WebSocket upgrades. *(Change from v0.1: today the Caddyfile sends everything to `web`, which then forwards `/api`. That has to change before chat ships in Phase 3.)*
+- **API calls and realtime:** Caddy sends `/api/*` and `/socket.io/*` **directly to NestJS on the same domain**. Cookies stay first-party, and WebSockets work, because Next.js rewrites cannot proxy WebSocket upgrades. *(Done in the Caddyfile. Where there's no Caddy, e.g. the Railway demo, the website forwards `/api/*` itself at request time: `apps/web/src/app/api/[...path]/route.ts`.)*
 - **Slow work** (notifications, ID checks, media processing, score recalculation) goes onto Redis queues and runs in the `worker` process.
 
 **One image, two roles.** `apps/api` builds into a single Docker image. `ROLE=http` runs REST + WebSocket and `ROLE=worker` runs queue consumers, so each role can be scaled or restarted on its own.

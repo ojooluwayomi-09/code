@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { API_PREFIX, CSRF_HEADER, SESSION_COOKIES } from '@r2t/contracts';
 import { apiBaseUrl } from '@/shared/api/api-url';
+import { forwardedFor } from '@/shared/api/forwarded-for';
 
 
 /**
@@ -24,7 +25,7 @@ export async function proxy(req: NextRequest) {
 
   const res = await fetch(`${apiBaseUrl()}${API_PREFIX}/auth/refresh`, {
     method: 'POST',
-    headers: { cookie: `${SESSION_COOKIES.refresh}=${refresh}`, [CSRF_HEADER]: '1' },
+    headers: { cookie: `${SESSION_COOKIES.refresh}=${refresh}`, [CSRF_HEADER]: '1', ...forwardedFor(req.headers) },
   }).catch(() => null);
 
   if (!res?.ok) {

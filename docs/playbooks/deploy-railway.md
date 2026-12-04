@@ -89,6 +89,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 NODE_ENV=staging
 ROLE=http
 PORT=4000
+TRUST_PROXY_HOPS=2
 DATABASE_URL=${{Postgres.DATABASE_URL}}
 WEB_ORIGIN=https://<web address>
 COOKIE_SECURE=true
@@ -108,6 +109,7 @@ ADMIN_EMAILS=
 
 - `NODE_ENV=staging` is what allows the demo-only parts (on-screen codes, test inbox, local files). Real production refuses to start with them.
 - `RAILWAY_RUN_UID=0` lets the API write to the disk from step 5.
+- `TRUST_PROXY_HOPS=2`: tells the API where each visitor's real IP is, so rate limits apply per person, not to the whole site. Use `2` when web's `API_INTERNAL_URL` is the API's **public** address (requests pass through Railway's edge twice). Use `1` if you switch it to the private address `http://api.railway.internal:4000`.
 - `ADMIN_EMAILS` stays empty for now (see step 9).
 
 ## Step 7: Website settings (variables)

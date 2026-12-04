@@ -26,4 +26,9 @@ export class SessionsRepository {
   async revokeByTokenHash(refreshTokenHash: string): Promise<void> {
     await this.prisma.session.updateMany({ where: { refreshTokenHash, revokedAt: null }, data: { revokedAt: new Date() } });
   }
+
+  /** Housekeeping: sessions that expired or were signed out before `before`. */
+  async deleteEndedBefore(before: Date): Promise<number> {
+    return (await this.prisma.session.deleteMany({ where: { OR: [{ expiresAt: { lt: before } }, { revokedAt: { lt: before } }] } })).count;
+  }
 }

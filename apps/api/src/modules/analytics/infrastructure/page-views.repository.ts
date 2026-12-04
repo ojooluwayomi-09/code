@@ -38,4 +38,9 @@ export class PageViewsRepository {
     for (const r of recent) out[r.targetId]!.last7Days = r._count._all;
     return out;
   }
+
+  /** Housekeeping: views older than `before` (counters only use recent days; job totals cover what's kept). */
+  async deleteBefore(before: Date): Promise<number> {
+    return (await this.prisma.pageView.deleteMany({ where: { createdAt: { lt: before } } })).count;
+  }
 }

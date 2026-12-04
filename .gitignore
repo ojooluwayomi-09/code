@@ -30,3 +30,6 @@ Thumbs.db
 # Test reports (Playwright, from Phase 6)
 test-results/
 playwright-report/
+
+# Claude working notes (audit log, checklists). Local only.
+.claude/notes/
